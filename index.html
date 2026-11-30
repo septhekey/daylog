@@ -63,7 +63,9 @@ button:disabled{opacity:.35}
 .mk.sunm svg{width:46px;height:46px;filter:drop-shadow(0 0 8px rgba(255,190,60,.8))}
 .mk.moonm svg{width:38px;height:38px;filter:drop-shadow(0 0 6px rgba(220,225,255,.6))}
 .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact.tot{background:var(--t-s)}.fact.tot b{color:var(--c-s)}
 .fact{background:var(--panel);border-radius:16px;padding:10px 12px}
 .fact b{display:block;font-size:22px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fact span{font-size:13px;color:var(--mut)}
@@ -117,10 +119,12 @@ th:first-child,td:first-child{text-align:left}
 tbody tr{cursor:pointer}
 tbody tr.cur td{font-weight:800}
 td.na{color:var(--mut)}
+td.tt{color:var(--c-s);font-weight:700}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 #csvbox{display:none;width:100%;margin-top:10px;min-height:120px;font-size:13px}
 .note{font-size:13px;color:var(--mut);margin-top:22px}
-@media(max-width:420px){h1{font-size:30px}.row input[type=time]{font-size:34px}.fact b{font-size:19px}th,td{font-size:14px;padding:9px 4px}}
+@media(max-width:420px){h1{font-size:30px}.row input[type=time]{font-size:34px}.fact b{font-size:19px}th,td{font-size:13px;padding:9px 3px}}
 @media(prefers-reduced-motion:no-preference){.mk,.awake{transition:left .35s ease,width .35s ease}.row{transition:background .3s}}
 </style>
 </head>
@@ -147,7 +151,8 @@ td.na{color:var(--mut)}
     <div class="track"><div class="stars"></div><div class="hill"></div><div id="track"></div></div>
     <div class="ticks"><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>00</span><span>04</span></div>
     <div class="facts">
-      <div class="fact"><b id="fSleep">–</b><span>Slept last night</span></div>
+      <div class="fact"><b id="fSleep">–</b><span>Night sleep</span></div>
+      <div class="fact tot"><b id="fTotal">–</b><span id="fTotalSub">Total sleep</span></div>
       <div class="fact"><b id="fAwake">–</b><span>Awake</span></div>
       <div class="fact"><b id="fMeals">0/3</b><span>Meals logged</span></div>
     </div>
@@ -166,10 +171,10 @@ td.na{color:var(--mut)}
   <p class="note" style="margin-top:8px">Nap length averages only the days you napped. ± is the typical day-to-day variation (standard deviation). Smaller means a more regular routine. The bar shows the average and that spread on the 04:00–04:00 day.</p>
 
   <h2>Last 7 days</h2>
-  <table>
-    <thead><tr><th>Day</th><th>Wake</th><th>Meals</th><th>Nap</th><th>Bed</th><th>Sleep</th></tr></thead>
+  <div class="scroll"><table>
+    <thead><tr><th>Day</th><th>Wake</th><th>Meals</th><th>Nap</th><th>Bed</th><th>Night</th><th>Total</th></tr></thead>
     <tbody id="week"></tbody>
-  </table>
+  </table></div>
   <div class="tools">
     <button id="backup">Save backup</button>
     <button id="restoreBtn">Restore backup</button>
@@ -178,7 +183,7 @@ td.na{color:var(--mut)}
   </div>
   <textarea id="csvbox" readonly aria-label="CSV export"></textarea>
   <p class="note">Your log is stored only on this phone, inside the installed app. Tap <b>Save backup</b> now and then and keep the file in iCloud Drive or Files — deleting the app deletes its data.</p>
-  <p class="note">Bedtimes after midnight count toward the day you woke up on — the strip runs 04:00 to 04:00. "Slept last night" is the previous day's bedtime to this morning's wake.</p>
+  <p class="note">Bedtimes after midnight count toward the day you woke up on — the strip runs 04:00 to 04:00. "Night sleep" is the previous day's bedtime to this morning's wake; "Total sleep" adds that day's nap.</p>
 </div>
 
 <script>
@@ -205,6 +210,7 @@ const dayMins=t=>{const m=mins(t);return m==null?null:(m<240?m+1440:m)}; // minu
 const fmtDur=m=>m==null||m<0?'–':Math.floor(m/60)+'h '+pad(Math.round(m%60))+'m';
 const fmtMin=m=>m==null?'–':(m<60?Math.round(m)+' min':Math.floor(m/60)+'h '+pad(Math.round(m%60))+'m');
 const napLen=d=>{const v=parseInt((d||{}).napM,10);return (d||{}).napT&&v>0?v:null};
+const totalFor=k=>{const n=sleepFor(k);return n==null?null:n+(napLen(days[k])||0)};
 const fmtClock=m=>{if(m==null)return'–';m=Math.round(m)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 
@@ -272,6 +278,7 @@ function renderStrip(){
     h+=`<div class="mk ${cls}" style="left:${pct(m)}%;${cls==='meal'?'color:var(--c-'+(r.k==='napT'?'n':r.k[0])+')':''}" title="${r.label} ${esc(d[r.k])}">${inner}</div>`}
   $('track').innerHTML=h;
   $('fSleep').textContent=fmtDur(sleepFor(cur));
+  {const tt=totalFor(cur),nl=napLen(d);$('fTotal').textContent=fmtDur(tt);$('fTotalSub').textContent=tt!=null&&nl?'Total · +'+nl+'m nap':'Total sleep'}
   $('fAwake').textContent=w!=null&&s!=null&&s>w?fmtDur(s-w):'–';
   $('fMeals').textContent=['bT','dT','lT'].filter(x=>d[x]||d[x[0]+'F']).length+'/3';
   document.querySelectorAll('.row').forEach(el=>el.classList.toggle('empty',!d[el.dataset.k]));
@@ -285,10 +292,11 @@ function renderAvgs(){
   const keys=range?[...Array(range)].map((_,i)=>shift(t,-i)):Object.keys(days);
   const rows=ROWS.map(r=>({label:r.k==='sleep'?'Bedtime':r.k==='napT'?'Nap start':r.label,cls:'k-'+r.k,ic:r.ic,st:stats(keys.map(k=>dayMins((days[k]||{})[r.k]))),clock:true}));
   {const ix=rows.findIndex(x=>x.cls==='k-napT');rows.splice(ix+1,0,{label:'Nap length',cls:'k-napM',ic:'nap',st:stats(keys.map(k=>napLen(days[k]))),clock:false,mins:true,of:keys.filter(k=>days[k]).length})}
-  rows.push({label:'Sleep length',cls:'k-len',ic:'moon',st:stats(keys.map(sleepFor)),clock:false});
+  rows.push({label:'Night sleep',cls:'k-len',ic:'moon',st:stats(keys.map(sleepFor)),clock:false});
+  rows.push({label:'Total sleep',cls:'k-len',ic:'moon',st:stats(keys.map(totalFor)),clock:false,note:'night + nap'});
   $('avgs').innerHTML=rows.map(r=>{const st=r.st;
     const val=st?(r.clock?fmtClock(st.m):r.mins?fmtMin(st.m):fmtDur(st.m)):'–';
-    const sub=st?(r.mins?'napped on '+st.n+' of '+r.of+' logged day'+(r.of===1?'':'s'):st.n+' day'+(st.n===1?'':'s')+' logged'):(r.mins||r.cls==='k-napT'?'No naps yet':'No entries yet');
+    const sub=st&&r.note?r.note+' · '+st.n+' day'+(st.n===1?'':'s')+' logged':st?(r.mins?'napped on '+st.n+' of '+r.of+' logged day'+(r.of===1?'':'s'):st.n+' day'+(st.n===1?'':'s')+' logged'):(r.mins||r.cls==='k-napT'?'No naps yet':'No entries yet');
     let bar='';
     if(st&&r.clock){const lo=pct(st.m-(st.sd||0)),hi=pct(st.m+(st.sd||0));
       bar=`<div class="mini" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(hi-lo,0)}%"></i><b style="left:${pct(st.m)}%"></b></div>`}
@@ -301,7 +309,7 @@ function renderWeek(){
     const meals=['b','l','d'].filter(x=>d[x+'T']||d[x+'F']).length;
     const lbl=parseKey(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric'});
     const c=(v)=>v?`<td>${esc(v)}</td>`:'<td class="na">–</td>';
-    return `<tr data-day="${k}" class="${k===cur?'cur':''}"><td>${esc(lbl)}</td>${c(d.wake)}<td class="${meals?'':'na'}">${meals}/3</td><td class="${napLen(d)?'':'na'}">${napLen(d)?napLen(d)+'m':'–'}</td>${c(d.sleep)}<td class="${sl==null?'na':''}">${fmtDur(sl)}</td></tr>`}).join('');
+    return `<tr data-day="${k}" class="${k===cur?'cur':''}"><td>${esc(lbl)}</td>${c(d.wake)}<td class="${meals?'':'na'}">${meals}/3</td><td class="${napLen(d)?'':'na'}">${napLen(d)?napLen(d)+'m':'–'}</td>${c(d.sleep)}<td class="${sl==null?'na':''}">${fmtDur(sl)}</td><td class="tt ${sl==null?'na':''}">${fmtDur(totalFor(k))}</td></tr>`}).join('');
 }
 function renderAll(full){renderHeader();if(full)renderList();renderStrip();renderWeek()}
 
@@ -327,8 +335,8 @@ $('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('week').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)go(tr.dataset.day)});
 $('copy').onclick=async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=['date,wake,breakfast_time,breakfast,lunch_time,lunch,dinner_time,dinner,nap_start,nap_min,sleep,slept_previous_night_min'];
-  for(const k of Object.keys(days).sort()){const d=days[k];lines.push([k,d.wake,d.bT,d.bF,d.lT,d.lF,d.dT,d.dF,d.napT,d.napM,d.sleep,sleepFor(k)??''].map(q).join(','))}
+  const lines=['date,wake,breakfast_time,breakfast,lunch_time,lunch,dinner_time,dinner,nap_start,nap_min,sleep,night_sleep_min,total_sleep_min'];
+  for(const k of Object.keys(days).sort()){const d=days[k];lines.push([k,d.wake,d.bT,d.bF,d.lT,d.lF,d.dT,d.dF,d.napT,d.napM,d.sleep,sleepFor(k)??'',totalFor(k)??''].map(q).join(','))}
   const csv=lines.join('\n'),box=$('csvbox');
   try{await navigator.clipboard.writeText(csv);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy all as CSV',1800)}
   catch(e){box.style.display='block';box.value=csv;box.focus();box.select();$('copy').textContent='Select & copy below'}
