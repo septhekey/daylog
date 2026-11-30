@@ -30,7 +30,8 @@
 --c-b:light-dark(#c48a00,#f3c64a);--t-b:light-dark(#fff8dc,#2a2510);
 --c-l:light-dark(#1a86c4,#6cc6f5);--t-l:light-dark(#e6f4fc,#0f2533);
 --c-d:light-dark(#c23f6e,#f28bb0);--t-d:light-dark(#fdeaf1,#2e1422);
---c-s:light-dark(#3340b0,#9aa5ff);--t-s:light-dark(#eceefc,#171b3d)}
+--c-s:light-dark(#3340b0,#9aa5ff);--t-s:light-dark(#eceefc,#171b3d);
+--c-n:light-dark(#7a52c7,#c0a6ff);--t-n:light-dark(#f3edfd,#21183a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -56,6 +57,7 @@ button:disabled{opacity:.35}
 .nowln{position:absolute;top:10px;bottom:10px;width:2px;border-radius:1px;background:rgba(255,255,255,.9);transform:translateX(-1px)}
 .mk{position:absolute;top:44%;transform:translate(-50%,-50%);display:grid;place-items:center}
 .mk.meal{top:64%;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.napband{position:absolute;top:12px;bottom:12px;border-radius:12px;background:rgba(150,110,230,.38);border:1.5px solid rgba(255,255,255,.75)}
 .mk.meal svg.ic{width:17px;height:17px;stroke-width:2.3}
 .mk.sunm,.mk.moonm{top:36%}
 .mk.sunm svg{width:46px;height:46px;filter:drop-shadow(0 0 8px rgba(255,190,60,.8))}
@@ -68,7 +70,7 @@ button:disabled{opacity:.35}
 /* entry cards */
 .list{margin-top:20px;display:grid;gap:12px}
 .row{--c:var(--ink);--t:var(--panel);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 16px 16px;border-radius:22px;background:var(--t);position:relative;overflow:hidden}
-.row.k-wake{--c:var(--c-wake);--t:var(--t-wake)}.row.k-bT{--c:var(--c-b);--t:var(--t-b)}.row.k-lT{--c:var(--c-l);--t:var(--t-l)}.row.k-dT{--c:var(--c-d);--t:var(--t-d)}.row.k-sleep{--c:var(--c-s);--t:var(--t-s)}
+.row.k-wake{--c:var(--c-wake);--t:var(--t-wake)}.row.k-bT{--c:var(--c-b);--t:var(--t-b)}.row.k-lT{--c:var(--c-l);--t:var(--t-l)}.row.k-dT{--c:var(--c-d);--t:var(--t-d)}.row.k-sleep{--c:var(--c-s);--t:var(--t-s)}.row.k-napT{--c:var(--c-n);--t:var(--t-n)}
 .row .lab{order:-1}
 .badge{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none;box-shadow:0 4px 12px -4px var(--c)}
 :root .badge{color:light-dark(#fff,#0c0e1c)}
@@ -84,13 +86,21 @@ button:disabled{opacity:.35}
 .deco svg.ic{width:120px;height:120px;stroke-width:1.4}
 textarea{grid-column:1;margin-top:6px;font:16px/1.45 Manrope,system-ui,sans-serif;color:var(--ink);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));border:0;border-radius:14px;padding:10px 12px;resize:vertical;min-height:62px;width:100%;position:relative}
 textarea::placeholder{color:var(--mut)}
+.dur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;position:relative}
+.dur label{font-weight:700;color:var(--mut);font-size:15px}
+.dur input{width:4.2em;font:800 22px/1 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--c);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));border:0;border-radius:12px;padding:8px 10px;min-height:44px;text-align:center;-moz-appearance:textfield}
+.dur input::-webkit-inner-spin-button{display:none}
+.dur .unit{font-weight:700;color:var(--mut);font-size:15px;margin-right:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;min-width:0;padding:0 11px;font-size:14px;border-radius:999px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.08));color:var(--c)}
+.chips button[aria-pressed=true]{background:var(--c);color:light-dark(#fff,#0c0e1c)}
 .status{font-size:13px;color:var(--mut);margin-top:12px;min-height:20px}
 /* averages + week */
 .seg{display:flex;gap:4px;background:var(--panel);border-radius:14px;padding:4px;margin-bottom:6px}
 .seg button{flex:1;background:none;min-height:40px;font-size:15px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .av{--c:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
-.av.k-wake{--c:var(--c-wake)}.av.k-bT{--c:var(--c-b)}.av.k-lT{--c:var(--c-l)}.av.k-dT{--c:var(--c-d)}.av.k-sleep,.av.k-len{--c:var(--c-s)}
+.av.k-wake{--c:var(--c-wake)}.av.k-bT{--c:var(--c-b)}.av.k-lT{--c:var(--c-l)}.av.k-dT{--c:var(--c-d)}.av.k-sleep,.av.k-len{--c:var(--c-s)}.av.k-napT,.av.k-napM{--c:var(--c-n)}
 .av .nm{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px}
 .av .badge{width:34px;height:34px;border-radius:11px;box-shadow:none}
 .av .badge svg.ic{width:19px;height:19px}
@@ -120,6 +130,7 @@ td.na{color:var(--mut)}
  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 10h12v4.5A5.5 5.5 0 0 1 10.5 20h-1A5.5 5.5 0 0 1 4 14.5z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.9 1 .9 2.2 0 3.3M12 3.5c-.9 1 .9 2.2 0 3.3"/></symbol>
  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-18 0z"/><path d="M8.5 21h7"/><path d="M13 9l5-6M16.5 9.5l4.5-4.5"/></symbol>
  <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="14" cy="12" r="7"/><circle cx="14" cy="12" r="3.6"/><path d="M3.5 3v5.5a1.6 1.6 0 0 0 3.2 0V3M5.1 3v18"/></symbol>
+ <symbol id="i-nap" viewBox="0 0 24 24"><path d="M6.5 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.6 10.5 4.25 4.25 0 0 0 6.5 19z"/><path d="M14 3h4l-4 4h4"/></symbol>
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/><path d="M17 3.5v3M15.5 5h3"/></symbol>
  <symbol id="i-sunfill" viewBox="0 0 48 48"><g stroke="#ffb627" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2"/></g><circle cx="24" cy="24" r="10" fill="#ffc93c" stroke="#fff3c4" stroke-width="2"/></symbol>
  <symbol id="i-moonfill" viewBox="0 0 40 40"><path d="M32 25A13 13 0 1 1 15 8a10.5 10.5 0 0 0 17 17z" fill="#eef0ff" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="22" r="1.8" fill="#c9cdf0"/><circle cx="21" cy="28" r="1.2" fill="#c9cdf0"/></symbol>
@@ -152,11 +163,11 @@ td.na{color:var(--mut)}
     <button data-r="0" aria-pressed="false">All time</button>
   </div>
   <div id="avgs"></div>
-  <p class="note" style="margin-top:8px">± is the typical day-to-day variation (standard deviation). Smaller means a more regular routine. The bar shows the average and that spread on the 04:00–04:00 day.</p>
+  <p class="note" style="margin-top:8px">Nap length averages only the days you napped. ± is the typical day-to-day variation (standard deviation). Smaller means a more regular routine. The bar shows the average and that spread on the 04:00–04:00 day.</p>
 
   <h2>Last 7 days</h2>
   <table>
-    <thead><tr><th>Day</th><th>Wake</th><th>Meals</th><th>Bed</th><th>Sleep</th></tr></thead>
+    <thead><tr><th>Day</th><th>Wake</th><th>Meals</th><th>Nap</th><th>Bed</th><th>Sleep</th></tr></thead>
     <tbody id="week"></tbody>
   </table>
   <div class="tools">
@@ -176,6 +187,7 @@ const ROWS=[
   {k:'wake',label:'Woke up',cls:'w',ic:'sun'},
   {k:'bT',f:'bF',label:'Breakfast',ic:'cup',ph:'Coffee, eggs, yoghurt…'},
   {k:'lT',f:'lF',label:'Lunch',ic:'bowl',ph:'What did you have for lunch?'},
+  {k:'napT',dur:'napM',label:'Afternoon nap',ic:'nap'},
   {k:'dT',f:'dF',label:'Dinner',ic:'plate',ph:'What did you have for dinner?'},
   {k:'sleep',label:'Went to sleep',cls:'s',ic:'moon'}
 ];
@@ -191,6 +203,8 @@ const todayKey=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1
 const mins=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m};
 const dayMins=t=>{const m=mins(t);return m==null?null:(m<240?m+1440:m)}; // minutes on 04:00-based axis (240..1680)
 const fmtDur=m=>m==null||m<0?'–':Math.floor(m/60)+'h '+pad(Math.round(m%60))+'m';
+const fmtMin=m=>m==null?'–':(m<60?Math.round(m)+' min':Math.floor(m/60)+'h '+pad(Math.round(m%60))+'m');
+const napLen=d=>{const v=parseInt((d||{}).napM,10);return (d||{}).napT&&v>0?v:null};
 const fmtClock=m=>{if(m==null)return'–';m=Math.round(m)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 
@@ -224,13 +238,17 @@ function renderList(){
         <button data-now="${r.k}">Now</button>
         <button class="clr" data-clr="${r.k}" aria-label="Clear ${r.label}">Clear</button>
       </div>
+      ${r.dur?`<div class="dur"><label for="m-${r.dur}">for</label><input type="number" inputmode="numeric" min="1" max="600" id="m-${r.dur}" placeholder="–"><span class="unit">min</span><div class="chips">${[20,30,45,60,90].map(v=>`<button data-dur="${v}" aria-pressed="false">${v}</button>`).join('')}</div></div>`:''}
       ${r.f?`<textarea id="f-${r.f}" rows="2" placeholder="${r.ph}" aria-label="${r.label} food"></textarea>`:''}
     </div>`).join('');
   for(const r of ROWS){
     $('t-'+r.k).value=d[r.k]||'';
     if(r.f)$('f-'+r.f).value=d[r.f]||'';
+    if(r.dur)$('m-'+r.dur).value=d[r.dur]||'';
   }
+  syncChips();
 }
+function syncChips(){const v=String((days[cur]||{}).napM||'');document.querySelectorAll('[data-dur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dur===v))}
 function renderHeader(){
   const t=todayKey(),d=parseKey(cur);
   const rel=cur===t?'Today':cur===shift(t,-1)?'Yesterday':d.toLocaleDateString(undefined,{weekday:'long'});
@@ -246,11 +264,12 @@ function renderStrip(){
   let h='';
   if(w!=null){const end=s!=null&&s>w?s:(cur===todayKey()?dayMins(nowHM()):null);
     if(end!=null&&end>w)h+=`<div class="awake" style="left:${pct(w)}%;width:${pct(end)-pct(w)}%"></div>`}
+  {const ns=dayMins(d.napT),nl=napLen(d);if(ns!=null&&nl)h+=`<div class="napband" style="left:${pct(ns)}%;width:${Math.max(pct(ns+nl)-pct(ns),.8)}%"></div>`}
   if(cur===todayKey())h+=`<div class="nowln" style="left:${pct(dayMins(nowHM()))}%"></div>`;
   for(const r of ROWS){const m=dayMins(d[r.k]);if(m==null)continue;
     const inner=r.k==='wake'?`<svg viewBox="0 0 48 48"><use href="#i-sunfill"/></svg>`:r.k==='sleep'?`<svg viewBox="0 0 40 40"><use href="#i-moonfill"/></svg>`:icon(r.ic);
     const cls=r.k==='wake'?'sunm':r.k==='sleep'?'moonm':'meal';
-    h+=`<div class="mk ${cls}" style="left:${pct(m)}%;${cls==='meal'?'color:var(--c-'+r.k[0]+')':''}" title="${r.label} ${esc(d[r.k])}">${inner}</div>`}
+    h+=`<div class="mk ${cls}" style="left:${pct(m)}%;${cls==='meal'?'color:var(--c-'+(r.k==='napT'?'n':r.k[0])+')':''}" title="${r.label} ${esc(d[r.k])}">${inner}</div>`}
   $('track').innerHTML=h;
   $('fSleep').textContent=fmtDur(sleepFor(cur));
   $('fAwake').textContent=w!=null&&s!=null&&s>w?fmtDur(s-w):'–';
@@ -264,11 +283,12 @@ const fmtSd=v=>v==null?'':'± '+(v<60?Math.round(v)+' min':Math.floor(v/60)+'h '
 function renderAvgs(){
   const t=todayKey();
   const keys=range?[...Array(range)].map((_,i)=>shift(t,-i)):Object.keys(days);
-  const rows=ROWS.map(r=>({label:r.k==='sleep'?'Bedtime':r.label,cls:'k-'+r.k,ic:r.ic,st:stats(keys.map(k=>dayMins((days[k]||{})[r.k]))),clock:true}));
+  const rows=ROWS.map(r=>({label:r.k==='sleep'?'Bedtime':r.k==='napT'?'Nap start':r.label,cls:'k-'+r.k,ic:r.ic,st:stats(keys.map(k=>dayMins((days[k]||{})[r.k]))),clock:true}));
+  {const ix=rows.findIndex(x=>x.cls==='k-napT');rows.splice(ix+1,0,{label:'Nap length',cls:'k-napM',ic:'nap',st:stats(keys.map(k=>napLen(days[k]))),clock:false,mins:true,of:keys.filter(k=>days[k]).length})}
   rows.push({label:'Sleep length',cls:'k-len',ic:'moon',st:stats(keys.map(sleepFor)),clock:false});
   $('avgs').innerHTML=rows.map(r=>{const st=r.st;
-    const val=st?(r.clock?fmtClock(st.m):fmtDur(st.m)):'–';
-    const sub=st?st.n+' day'+(st.n===1?'':'s')+' logged':'No entries yet';
+    const val=st?(r.clock?fmtClock(st.m):r.mins?fmtMin(st.m):fmtDur(st.m)):'–';
+    const sub=st?(r.mins?'napped on '+st.n+' of '+r.of+' logged day'+(r.of===1?'':'s'):st.n+' day'+(st.n===1?'':'s')+' logged'):(r.mins||r.cls==='k-napT'?'No naps yet':'No entries yet');
     let bar='';
     if(st&&r.clock){const lo=pct(st.m-(st.sd||0)),hi=pct(st.m+(st.sd||0));
       bar=`<div class="mini" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(hi-lo,0)}%"></i><b style="left:${pct(st.m)}%"></b></div>`}
@@ -281,18 +301,22 @@ function renderWeek(){
     const meals=['b','l','d'].filter(x=>d[x+'T']||d[x+'F']).length;
     const lbl=parseKey(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric'});
     const c=(v)=>v?`<td>${esc(v)}</td>`:'<td class="na">–</td>';
-    return `<tr data-day="${k}" class="${k===cur?'cur':''}"><td>${esc(lbl)}</td>${c(d.wake)}<td class="${meals?'':'na'}">${meals}/3</td>${c(d.sleep)}<td class="${sl==null?'na':''}">${fmtDur(sl)}</td></tr>`}).join('');
+    return `<tr data-day="${k}" class="${k===cur?'cur':''}"><td>${esc(lbl)}</td>${c(d.wake)}<td class="${meals?'':'na'}">${meals}/3</td><td class="${napLen(d)?'':'na'}">${napLen(d)?napLen(d)+'m':'–'}</td>${c(d.sleep)}<td class="${sl==null?'na':''}">${fmtDur(sl)}</td></tr>`}).join('');
 }
 function renderAll(full){renderHeader();if(full)renderList();renderStrip();renderWeek()}
 
 // ---------- events ----------
 function setField(k,v){days[cur]=Object.assign({},days[cur]||{},{[k]:v});renderStrip();renderWeek();queueSave(cur)}
-$('list').addEventListener('input',e=>{const id=e.target.id;if(!id)return;setField(id.slice(2),e.target.value)});
+$('list').addEventListener('input',e=>{const id=e.target.id;if(!id)return;let v=e.target.value;
+  if(id.startsWith('m-')){const n=parseInt(v,10);v=n>0?String(Math.min(n,600)):'';}
+  setField(id.slice(2),v);if(id.startsWith('m-'))syncChips()});
 $('list').addEventListener('click',e=>{
+  const dv=e.target.dataset.dur;if(dv){$('m-napM').value=dv;setField('napM',dv);syncChips();return}
   const n=e.target.dataset.now,c=e.target.dataset.clr;
   if(n){$('t-'+n).value=nowHM();setField(n,nowHM())}
   if(c){const r=ROWS.find(x=>x.k===c);$('t-'+c).value='';days[cur]=Object.assign({},days[cur]||{},{[c]:''});
-    if(r.f){$('f-'+r.f).value='';days[cur][r.f]=''}renderStrip();renderWeek();queueSave(cur)}
+    if(r.f){$('f-'+r.f).value='';days[cur][r.f]=''}
+    if(r.dur){$('m-'+r.dur).value='';days[cur][r.dur]='';syncChips()}renderStrip();renderWeek();queueSave(cur)}
 });
 const go=k=>{cur=k;renderAll(true);window.scrollTo({top:0,behavior:'smooth'})};
 $('prev').onclick=()=>go(shift(cur,-1));
@@ -303,8 +327,8 @@ $('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('week').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)go(tr.dataset.day)});
 $('copy').onclick=async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=['date,wake,breakfast_time,breakfast,lunch_time,lunch,dinner_time,dinner,sleep,slept_previous_night_min'];
-  for(const k of Object.keys(days).sort()){const d=days[k];lines.push([k,d.wake,d.bT,d.bF,d.lT,d.lF,d.dT,d.dF,d.sleep,sleepFor(k)??''].map(q).join(','))}
+  const lines=['date,wake,breakfast_time,breakfast,lunch_time,lunch,dinner_time,dinner,nap_start,nap_min,sleep,slept_previous_night_min'];
+  for(const k of Object.keys(days).sort()){const d=days[k];lines.push([k,d.wake,d.bT,d.bF,d.lT,d.lF,d.dT,d.dF,d.napT,d.napM,d.sleep,sleepFor(k)??''].map(q).join(','))}
   const csv=lines.join('\n'),box=$('csvbox');
   try{await navigator.clipboard.writeText(csv);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy all as CSV',1800)}
   catch(e){box.style.display='block';box.value=csv;box.focus();box.select();$('copy').textContent='Select & copy below'}
@@ -330,7 +354,7 @@ $('restore').onchange=async e=>{
     const j=JSON.parse(await f.text());const inc=j&&j.days&&typeof j.days==='object'?j.days:null;
     if(!inc)throw 0;
     let n=0;for(const k of Object.keys(inc)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;
-      const o={};for(const f of ['wake','bT','bF','lT','lF','dT','dF','sleep','updated'])if(typeof inc[k][f]==='string')o[f]=inc[k][f];
+      const o={};for(const f of ['wake','bT','bF','lT','lF','napT','napM','dT','dF','sleep','updated'])if(typeof inc[k][f]==='string')o[f]=inc[k][f];
       const old=days[k];if(!old||!old.updated||(o.updated||'')>=old.updated){days[k]=o;n++}}
     lsSave();renderAll(true);setStatus('Restored '+n+' day'+(n===1?'':'s'));
   }catch(err){setStatus('That file is not a Day Log backup')}
